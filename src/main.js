@@ -22,7 +22,7 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 const group = new THREE.Group();
 scene.add(group);
 
-const data = createParticles(34000);
+const data = createParticles(76000);
 const geometry = new THREE.BufferGeometry();
 geometry.setAttribute("position", new THREE.BufferAttribute(data.positions, 3));
 geometry.setAttribute("aTarget", new THREE.BufferAttribute(data.targets, 3));
@@ -73,19 +73,14 @@ const material = new THREE.ShaderMaterial({
 
       vec3 pos = mix(position, aTarget, e);
       float arc = sin(e * 3.14159265);
-      pos.y += arc * (0.16 + 0.38 * fract(phase));
-      pos.x += arc * sin(phase) * 0.07;
-      pos.z += arc * cos(phase) * 0.05;
+      pos.y += arc * 0.09;
+      pos.x += arc * sin(phase) * 0.012;
+      pos.z += arc * cos(phase) * 0.01;
 
-      float idle = smoothstep(0.82, 1.0, e) * uIdle;
+      float idle = smoothstep(0.9, 1.0, e) * uIdle;
       vec3 nrm = normalize(aNormal);
-      float breathe = sin(uTime * 0.45) * 0.008;
-      pos += nrm * (sin(uTime * 0.55 + phase) * 0.012 + breathe) * idle;
-      pos += vec3(
-        sin(uTime * 0.31 + phase),
-        cos(uTime * 0.24 + phase * 1.4),
-        sin(uTime * 0.19 + phase * 0.8)
-      ) * 0.006 * idle;
+      float breathe = sin(uTime * 0.4) * 0.006;
+      pos += nrm * (sin(uTime * 0.5 + phase) * 0.007 + breathe) * idle;
 
       vec4 mv = modelViewMatrix * vec4(pos, 1.0);
       gl_Position = projectionMatrix * mv;
@@ -121,7 +116,7 @@ const material = new THREE.ShaderMaterial({
       vec3 n = normalize(vNormal);
       vec3 key = normalize(vec3(0.34, 0.74, 0.58));
       float ndl = clamp(dot(n, key), 0.0, 1.0);
-      float wrap = ndl * 0.72 + 0.28;
+      float wrap = ndl * 0.84 + 0.16;
       vec3 fillDir = normalize(vec3(-0.25, -0.15, 0.55));
       float fill = clamp(dot(n, fillDir), 0.0, 1.0) * 0.16;
       float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.1) * 0.16;
@@ -175,11 +170,11 @@ function frameCamera() {
   const portrait = aspect < 0.9;
   camera.aspect = aspect;
   camera.fov = portrait ? 40 : 30;
-  camera.position.set(portrait ? 0.12 : 0.36, portrait ? 0.02 : 0.05, portrait ? 6.35 : 5.05);
-  camera.lookAt(0, -0.06, 0);
+  camera.position.set(portrait ? 0.16 : 0.42, portrait ? 0.02 : 0.08, portrait ? 5.8 : 4.55);
+  camera.lookAt(0, -0.04, 0);
   camera.updateProjectionMatrix();
   uniforms.uAspect.value = aspect;
-  uniforms.uSize.value = (portrait ? 78 : 70) * Math.min(window.devicePixelRatio || 1, 1.75);
+  uniforms.uSize.value = (portrait ? 46 : 42) * Math.min(window.devicePixelRatio || 1, 1.75);
 }
 
 function resetPlay() {
@@ -214,10 +209,10 @@ function tick(now) {
   repel += ((pointerInside ? 1 : 0) - repel) * 0.08;
   uniforms.uRepel.value = repel;
 
-  const formed = THREE.MathUtils.smoothstep(time, 5.1, 6.4);
-  group.rotation.y = Math.sin((time - 6.2) * 0.28) * 0.2 * formed;
-  group.rotation.x = Math.sin((time - 6.2) * 0.17) * 0.025 * formed;
-  shadow.material.opacity = 0.85 * (1 - THREE.MathUtils.smoothstep(time, 1.1, 4.6));
+  const formed = THREE.MathUtils.smoothstep(time, 4.3, 5.4);
+  group.rotation.y = Math.sin((time - 5.2) * 0.22) * 0.16 * formed;
+  group.rotation.x = Math.sin((time - 5.2) * 0.15) * 0.02 * formed;
+  shadow.material.opacity = 0.85 * (1 - THREE.MathUtils.smoothstep(time, 0.8, 3.8));
 
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
